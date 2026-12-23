@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Unofficial Tin Can dashboard</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./main.ts"></script>
+</head>
+<body>
+<main id="signin" hidden>
+  <form id="signin-form">
+    <h1>Unofficial Tin Can dashboard</h1>
+    <p>Sign in with your Tin Can account. Your password goes straight to Tin Can and isn't saved.</p>
+    <p class="quiet">This isn't made or endorsed by Tin Can, and could stop working if Tin Can changes its service.</p>
+    <label>Email <input id="email" name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input id="password" name="password" type="password" autocomplete="current-password" required></label>
+    <label class="check"><input id="keep" type="checkbox"> Keep me signed in on this device</label>
+    <p class="error" id="signin-error" role="alert"></p>
+    <button class="primary" id="signin-button">Sign in</button>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <div>
+      <h1 id="line-name"></h1>
+      <p id="line-number"></p>
+    </div>
+    <p id="line-status"></p>
+    <div class="actions">
+      <select id="line-select" aria-label="Phone line" hidden></select>
+      <button id="refresh">Refresh</button>
+      <button id="signout">Sign out</button>
+    </div>
+  </header>
+  <p class="error" id="app-error" role="alert"></p>
+
+  <nav aria-label="Views">
+    <button data-view="calls">Calls</button>
+    <button data-view="contacts">Contacts</button>
+    <button data-view="schedule">Schedule</button>
+  </nav>
+
+  <div id="calls-view" class="view">
+  <section aria-labelledby="days-title">
+    <div class="section-head">
+      <h2 id="days-title">When the phone was used</h2>
+      <ul class="legend">
+        <li><i class="mark incoming"></i>Answered</li>
+        <li><i class="mark outgoing"></i>Called out</li>
+        <li><i class="mark missed"></i>Missed</li>
+        <li><i class="hours"></i>Current calling hours</li>
+      </ul>
+    </div>
+    <div id="days"></div>
+    <button id="more-days" hidden>Show all days</button>
+  </section>
+
+  <div class="columns">
+    <section aria-labelledby="calls-title">
+      <div class="section-head">
+        <h2 id="calls-title">Calls</h2>
+        <button id="export">Export CSV</button>
+      </div>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search name or number" aria-label="Search calls">
+        <select id="kind" aria-label="Type of call">
+          <option value="">All calls</option>
+          <option value="incoming">Answered</option>
+          <option value="outgoing">Called out</option>
+          <option value="missed">Missed</option>
+          <option value="voicemail">Voicemail</option>
+        </select>
+        <button id="clear" hidden></button>
+      </div>
+      <div class="filters ranges">
+        <fieldset>
+          <legend>Dates</legend>
+          <input id="date-from" type="date" aria-label="From date"> to
+          <input id="date-to" type="date" aria-label="To date">
+        </fieldset>
+        <fieldset>
+          <legend>Time of day</legend>
+          <input id="time-from" type="time" aria-label="From time"> to
+          <input id="time-to" type="time" aria-label="To time">
+        </fieldset>
+        <button id="clear-range" hidden>Clear dates and times</button>
+      </div>
+      <p id="calls-summary"></p>
+      <ol id="calls"></ol>
+      <button id="more-calls" hidden>Show more calls</button>
+    </section>
+
+    <aside>
+      <section aria-labelledby="callback-title">
+        <h2 id="callback-title">Waiting for a call back</h2>
+        <ul id="callbacks" class="people"></ul>
+      </section>
+      <section aria-labelledby="people-title">
+        <h2 id="people-title">Most talked to</h2>
+        <ul id="people" class="people"></ul>
+      </section>
+      <section aria-labelledby="devices-title">
+        <h2 id="devices-title">Phone health</h2>
+        <div id="devices"></div>
+      </section>
+    </aside>
+  </div>
+  </div>
+
+  <section id="contacts-view" aria-label="Contacts">
+    <div class="filters">
+      <input id="contact-search" type="search" placeholder="Search name, number or community" aria-label="Search contacts">
+      <button id="add-contact" class="primary">Add contact</button>
+    </div>
+    <p id="contact-notice" role="status"></p>
+    <div id="contact-groups"></div>
+  </section>
+
+  <div id="schedule-view" class="view">
+    <section aria-labelledby="quiet-title">
+      <h2 id="quiet-title">Quiet mode</h2>
+      <p id="quiet-status"></p>
+      <form id="quiet-form" class="filters">
+        <select id="quiet-minutes" aria-label="How long">
+          <option value="30">30 minutes</option>
+          <option value="60">1 hour</option>
+          <option value="120">2 hours</option>
+          <option value="240">4 hours</option>
+        </select>
+        <button id="quiet-start">Start quiet mode</button>
+        <button type="button" id="quiet-end">End quiet mode</button>
+      </form>
+      <p id="quiet-message" role="status"></p>
+    </section>
+
+    <section aria-labelledby="hours-title">
+      <h2 id="hours-title">Calling hours</h2>
+      <p id="hours-other" hidden></p>
+      <form id="hours-form">
+        <div id="hours-rows"></div>
+        <div class="actions">
+          <button class="primary" id="hours-save">Save hours</button>
+          <button type="button" id="hours-undo">Undo changes</button>
+        </div>
+      </form>
+      <p id="hours-message" role="status"></p>
+    </section>
+  </div>
+</div>
+
+<dialog id="contact-dialog" aria-labelledby="contact-title">
+  <form id="contact-form">
+    <h2 id="contact-title"></h2>
+    <label>Name <input id="contact-name" autocomplete="off" required></label>
+    <label>Phone number <input id="contact-phone" type="tel" autocomplete="off" required></label>
+    <p class="quiet">Include the country code, like +44, for numbers outside the US and Canada.</p>
+    <p id="speed-dial-note" hidden></p>
+    <p class="error" id="contact-error" role="alert"></p>
+    <div class="actions">
+      <button class="primary" id="contact-save"></button>
+      <button type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+  <form id="delete-form">
+    <h2 id="delete-title"></h2>
+    <p>This removes the contact from your Tin Can account, not just from this app.</p>
+    <p class="error" id="delete-error" role="alert"></p>
+    <div class="actions">
+      <button class="danger">Delete contact</button>
+      <button type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

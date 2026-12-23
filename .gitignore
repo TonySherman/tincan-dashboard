@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.local
+
+# mitmproxy captures: contain live passwords and tokens
+flows*
+*.mitm
